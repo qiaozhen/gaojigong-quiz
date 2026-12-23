@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>高级工理论刷题</title>
+<style>
+/* Layout: single centered study column; top status strip, one question card, sticky action bar */
+:root{
+  --bg:#eef2f0; --surface:#ffffff; --fg:#1b2723; --muted:#5d6b66; --line:#d5ddd9;
+  --accent:#17705a; --accent-soft:#dcefe8;
+  --ok:#1f7a4c; --ok-soft:#e1f3e8; --bad:#b33a2e; --bad-soft:#fbe6e3; --warn:#9a6a10; --warn-soft:#fbf0d6;
+  --f-body:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-mono:ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121816; --surface:#1b2320; --fg:#e4ebe8; --muted:#94a39d; --line:#2d3833;
+  --accent:#4cc39f; --accent-soft:#1d3a31;
+  --ok:#5fd194; --ok-soft:#173826; --bad:#f08a7e; --bad-soft:#3d1f1b; --warn:#e7b85a; --warn-soft:#3a2e14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121816; --surface:#1b2320; --fg:#e4ebe8; --muted:#94a39d; --line:#2d3833;
+  --accent:#4cc39f; --accent-soft:#1d3a31;
+  --ok:#5fd194; --ok-soft:#173826; --bad:#f08a7e; --bad-soft:#3d1f1b; --warn:#e7b85a; --warn-soft:#3a2e14; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+h1{font-size:22px;margin:0;text-wrap:balance}
+.sub{color:var(--muted);font-size:13px}
+.modes{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.chip:focus-visible,.opt:focus-visible,.btn:focus-visible,.dot:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stats{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stats b{color:var(--fg)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.code{font-family:var(--f-mono);background:var(--accent-soft);color:var(--accent);padding:1px 8px;border-radius:4px;letter-spacing:.03em}
+.tag-warn{background:var(--warn-soft);color:var(--warn);padding:1px 8px;border-radius:4px}
+.q{font-size:18px;font-weight:500;margin:0}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:12px 14px;font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .k{font-family:var(--f-mono);font-weight:500;min-width:1.2em;color:var(--muted)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .k{color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .k{color:var(--bad)}
+.fb{font-size:15px;padding:10px 14px;border-radius:8px}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.bad{background:var(--bad-soft);color:var(--bad)}
+.fb small{display:block;color:var(--muted);margin-top:4px}
+.actions{display:flex;gap:8px;justify-content:space-between}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:10px 18px;font:inherit;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:500}
+.btn:disabled{opacity:.4;cursor:default}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+summary{cursor:pointer;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-top:12px}
+.dot{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;padding:6px 0;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:pointer}
+.dot.r{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.dot.w{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.dot.cur{outline:2px solid var(--accent)}
+.empty{text-align:center;color:var(--muted);padding:24px 0}
+.note{font-size:13px;color:var(--muted)}
+.link{background:none;border:none;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;padding:0;text-decoration:underline}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>高级工理论题库 · 单选题</h1>
+      <div class="sub">第 264–267 页 · 共 <span id="total"></span> 题</div>
+    </div>
+    <div class="modes" role="group" aria-label="练习模式">
+      <button class="chip" id="m-seq" data-mode="seq">顺序练习</button>
+      <button class="chip" id="m-rand" data-mode="rand">随机练习</button>
+      <button class="chip" id="m-wrong" data-mode="wrong">错题本 <span id="wcount"></span></button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <span>已答 <b id="s-done">0</b></span>
+    <span>答对 <b id="s-ok">0</b></span>
+    <span>正确率 <b id="s-rate">—</b></span>
+  </div>
+  <div class="bar"><i id="prog"></i></div>
+
+  <section class="card" id="card" aria-live="polite"></section>
+
+  <div class="actions">
+    <button class="btn" id="prev">上一题</button>
+    <button class="btn primary" id="next">下一题</button>
+  </div>
+
+  <details>
+    <summary>答题卡</summary>
+    <div class="grid" id="grid"></div>
+    <p class="note">绿色为答对，红色为答错。<button class="link" id="reset">清空答题记录</button><span id="reset-confirm" hidden> 确定清空？<button class="link" id="reset-yes">清空</button> · <button class="link" id="reset-no">取消</button></span></p>
+  </details>
+
+  <p class="note">书页照片里没有答案页，参考答案由 AI 根据相关规定推断。标“待核对”的题把握较低，请以书后答案为准。</p>
+</div>
+
+<script>
+const Q = [
+["AAA001","社会主义核心价值观国家层面是指（　）。",["富强、民主、文明、和谐","自由、平等、公正、法治","爱国、敬业、诚信、友善","爱国、敬业、平等、公正"],"A"],
+["AAA001","社会主义核心价值观“公正”的核心内涵是（　）。",["结果均等","权利公平、规则公平","财富平均分配","惩罚违法行为"],"B"],
+["AAA001","属于社会主义核心价值观社会层面的是（　）。",["爱国","敬业","自由","友善"],"C"],
+["AAA002","中国石化的企业作风是（　）。",["快、准、狠","严、细、实","精、简、效","新、稳、强"],"B"],
+["AAA002","中国石化企业作风中的“实”要求始终做到一切从（　）。",["经验出发","实际出发","理论出发","主观出发"],"B"],
+["AAA003","中国石化的企业使命是（　）。",["保障国家能源安全","为美好生活加油","成为全球最大炼油商","创造股东最大回报"],"B"],
+["AAA003","中国石化的企业愿景是（　）。",["爱我中华，振兴石化","为美好生活加油","建设世界领先现代化能源与化工公司","人本、责任、诚信、精细、创新、共赢"],"C"],
+["AAA003","“为美好生活加油”体现了中国石化的（　）。",["企业价值观","企业精神","企业作风","企业使命"],"D"],
+["AAA004","中国石化《员工守则》语言文明规范要求，接打工作电话应做到（　）。",["长时间闲聊","简明扼要，有礼有节","大声喧哗","电话免提"],"B"],
+["AAA005","中国石化《员工守则》对履职规范的要求中，员工对待工作时间和工作任务应做到（　）。",["高效利用工作时间，高质量完成工作任务","灵活安排，视个人情况而定","优先处理个人事务","以完成数量为主，质量可适当降低"],"A"],
+["AAA005","中国石化《员工守则》对履职规范的要求中，职工对于工作中的意见分歧，应（　）。",["通过人际冲突表达立场","搬弄是非，争取支持","理性处理，解决问题","忽视分歧，各自为政"],"C"],
+["AAA005","中国石化《员工守则》对履职规范的要求中，当员工有意见或诉求时，应（　）。",["在社交媒体公开发布","私下议论传播","直接对抗上级","按有关程序向公司反映或申诉"],"D"],
+["AAA006","中国石化《员工守则》对保密的要求中，公开发表论文、专业报告等文章前，应进行（　）。",["财务审查","人事审查","保密审查","格式审查"],"C"],
+["AAA006","中国石化《员工守则》对保密的要求中，因履行职责或利用公司资源取得的发明创造、作品、计算机软件等归属（　）所有。",["个人","项目组","公司","行业协会"],"C"],
+["AAA006","中国石化《员工守则》对保密的要求中，工作电脑和信息系统密码建议（　）更换一次。",["每季度","每半年","每月","每年"],"A",1],
+["ABA001","依据《安全生产法》，关于从业人员在安全生产方面的权利，错误的说法是（　）。",["从业人员有权对本单位安全生产工作中存在的问题提出批评、检举、控告","有权拒绝违章指挥和强令冒险作业","发现直接危及人员安全的紧急情况时，有权停止作业或者在采取可能的应急措施后撤离作业现场","本单位做出有关安全生产的决策，必须经全体从业人员同意"],"D"],
+["ABA001","《安全生产法》规定，从业人员有权对本单位安全生产工作中存在的问题提出批评、检举、控告；有权拒绝违章指挥和（　）。",["违章操作","工作安排","高危作业","强令冒险作业"],"D"],
+["ABA002","《安全生产法》规定，生产经营单位必须保证上岗的从业人员都经过安全生产教育和培训，保证从业人员具备必要的（　）。",["安全生产知识","应急救援设施","应急救援设备","消防处置能力"],"A"],
+["ABA002","《安全生产法》规定，禁止（　）生产经营场所或者员工宿舍的出口。",["占用、锁闭、封堵","封闭、堵塞","封闭、封堵","堵塞、利用"],"A"],
+["ABA002","《安全生产法》规定，生产经营单位从业人员安全生产培训教育的费用由（　）承担。",["生产经营单位","安全培训机构","从业人员","单位和个人共同"],"A"],
+["ABA003","根据《生态环境法典》，当公众发现地方政府环保部门不依法履行职责时，有权向（　）举报。",["当地公安机关","上级机关或者监察机关","上级机关","监察机关"],"B"],
+["ABA003","根据《生态环境法典》，在发生或者可能发生突发环境事件时，企业事业单位应当立即（　），及时通报可能受到危害的单位和居民，并向环境保护主管部门和有关部门报告。",["停止生产","采取措施处理","汇报上级","撤离事件现场"],"B"],
+["ABB001","依据《中国石化HSE管理体系手册》，企业应结合安全生产标准化要求、5S管理等，规范设置标志，重点关注的内容不包括（　）标志。",["安全环保文化宣传","高毒害区域警示","检测人员","环境保护图形"],"C"],
+["ABB001","集团公司的HSE管理体系运行遵循（　）模式。",["PDCH","PDCA","PDCB","PDC"],"B"],
+["ABB002","JSA风险控制的第一步应该考虑工程控制，包括消除、替代、（　）和隔离。",["冗余","故障安全功能","降低","失误安全功能"],"C",1],
+["ABB002","JSA分析小组组长应由（　）担任，小组成员由作业人员、监护人员等组成，若作业情况复杂，相关专业的技术人员也应参加。",["监护人","基层单位领导","作业人员","开票人"],"B",1],
+["ABB002","JSA中，针对识别出的危害因素，应优先采取的控制措施是（　）。",["个体防护","工程技术措施","管理措施","应急措施"],"B"],
+["ABB003","依据《中国石化动土作业安全管理规定》，挖掘坑、槽、井、沟等作业，使用的材料、挖出的泥土应堆放在距坑、槽、井、沟边沿至少1m处，堆土高度不得大于（　）。",["0.8m","1m","1.2m","1.5m"],"D"],
+["ABB003","两人同时进行人工动土作业时，应相距（　）以上，防止工具伤人。",["0.5m","1m","1.5m","2m"],"D"],
+["ABB004","《中国石化吊装作业安全管理规定》中，吊装指挥人员应严格执行吊装方案，发现问题要及时与（　）协商解决。",["方案编制人","安全员","负责人","监护人"],"A"],
+["ABB004","不规则形状构件水平吊装时，不论采用何种吊装方式，确定吊点时均应考虑（　）。",["平衡","对称","平衡、可不对称","平衡、对称"],"A",1],
+["ABB004","臂架式起重机起吊重量在相应工况下最大载荷能力的（　）以上吊装作业，应开具作业许可证。",["80%","75%","85%","70%"],"A",1],
+["ABB005","依据《中国石化高处作业安全管理规定》，陆地风力在（　）级以上、海上风速在（　）以上、浓雾、暴雨（雪）、雷电等天气，不应进行露天高处作业。",["五，10m/s","五，15m/s","六，10m/s","六，15m/s"],"B",1],
+["ABB005","根据《中国石化高处作业安全管理规定》，坠落距离是指从坠落起点或工作面到安全带佩戴者的（　）的最大垂直距离。",["身体最高点","身体最低点","身体胸部","身体大腿部位"],"B"],
+["ABB006","受限空间作业安全管理要求，穿越长度超过（　）的人工顶管作业应采用机械通风。",["5m","10m","15m","30m"],"D",1],
+["ABB006","受限空间作业安全管理要求，隧道掘进长度超过（　）时，必须采用机械通风。",["50m","100m","150m","200m"],"A",1],
+["ABB007","动火作业人员在动火点的（　）作业，应避开物料可能喷射和封堵物射出的方位。",["顺风","侧风","下风","上风"],"D"],
+["ABB007","依据《中国石化动火作业安全管理规定》，距动火点（　）范围内不应同时进行可燃溶剂清洗、喷漆和可燃粉尘清扫等作业。",["10m","15m","20m","30m"],"A"],
+["ABB007","气体分析取样时间与动火作业开始的时间间隔不应超过（　）。",["90min","120min","30min","60min"],"C"],
+["ABB008","临时用电作业现场应配备的消防器材是（　）。",["泡沫灭火器","二氧化碳灭火器或干粉灭火器","水基型灭火器","无须配备消防器材"],"B"],
+["ABB008","临时用电设施如（　）、移动工具，应逐个配置漏电保护器和电源开关。",["手持式电动工具","防爆工具","防爆电机","电机"],"A"],
+["ABB009","空气中的硫化氢浓度超过安全临界浓度且小于危险临界浓度时，（　）人员应按规定立即撤离硫化氢环境。",["全部","与作业无关","无防护","有防护"],"C"],
+["ABB009","在管道、罐、池、沟等可能含硫化氢的场所施工，必须配备满足工作需求的（　）。",["防尘口罩","防毒面罩","正压式呼吸器","防毒服"],"C"],
+["ABB009","在预测含有硫化氢的陆上工作场所，至少应配备0~20ppm和0~100ppm的便携式硫化氢检测仪各（　）套。",["1","2","3","4"],"A",1],
+["ABB010","钻井井场产生的油泥砂、废机油等危险废物，委托第三方处理的，处理单位必须具有的资质证件是（　）。",["排污许可证","危险废物经营许可证","危险品道路运输资质","环境监测资质"],"B"],
+["ABB010","钻井工程合同中必须包含污染物防治条款，明确双方责任，以及污染物的处理、处置要求和（　）。",["主管部门","负责人","验收标准","监测标准"],"C"],
+["ABC001","工作场所存在粉尘、有毒气体等职业病危害因素时，用人单位应当优先采用（　）防护措施。",["给劳动者发放高额津贴","佩戴个人防护用品","采用工程技术措施消除或降低危害","定期组织劳动者体检"],"C"],
+].map((r,i)=>({n:i+1,code:r[0],q:r[1],o:r[2],a:r[3],unsure:!!r[4]}));
+
+const KEY="gjg-quiz-v1";
+let st={ans:{},wrong:[],mode:"seq",pos:0,order:null};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st={...st,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function list(){
+  if(st.mode==="wrong")return st.wrong.slice().sort((a,b)=>a-b);
+  if(st.mode==="rand"){if(!st.order||st.order.length!==Q.length)st.order=shuffle(Q.map(q=>q.n));return st.order}
+  return Q.map(q=>q.n);
+}
+function setMode(m){
+  st.mode=m;st.pos=0;if(m==="rand")st.order=shuffle(Q.map(q=>q.n));
+  // in wrong-book mode, start fresh so questions can be retried
+  save();render();
+}
+function answer(n,k){
+  const q=Q[n-1];st.ans[n]=k;
+  if(k===q.a){ if(st.mode!=="wrong")st.wrong=st.wrong.filter(x=>x!==n); }
+  else if(!st.wrong.includes(n))st.wrong.push(n);
+  save();render(true);
+}
+function render(justAnswered){
+  const L=list();
+  if(st.pos>=L.length)st.pos=Math.max(0,L.length-1);
+  $("total").textContent=Q.length;
+  $("wcount").textContent=st.wrong.length?`(${st.wrong.length})`:"";
+  document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===st.mode));
+  const done=Object.keys(st.ans).length, ok=Object.entries(st.ans).filter(([n,k])=>Q[n-1].a===k).length;
+  $("s-done").textContent=`${done}/${Q.length}`;$("s-ok").textContent=ok;
+  $("s-rate").textContent=done?Math.round(ok/done*100)+"%":"—";
+  $("prog").style.width=(done/Q.length*100)+"%";
+
+  const card=$("card");
+  if(!L.length){
+    card.innerHTML=`<div class="empty">错题本是空的。答错的题会自动收进这里。</div>`;
+    $("prev").disabled=$("next").disabled=true;renderGrid(null);return;
+  }
+  const n=L[st.pos], q=Q[n-1];
+  // in wrong-book mode only show the result if answered during this visit
+  const picked = st.mode==="wrong" && !justAnswered && card.dataset.n!=String(n) ? null : st.ans[n];
+  const show = picked!=null && (st.mode!=="wrong" || justAnswered || card.dataset.shown===String(n));
+  card.dataset.n=n; card.dataset.shown= show?String(n):"";
+  const letters="ABCD";
+  card.innerHTML=`
+    <div class="meta"><span>第 ${n} 题</span><span class="code">${q.code}</span>
+      ${st.mode!=="seq"?`<span>${st.pos+1} / ${L.length}</span>`:""}
+      ${q.unsure?`<span class="tag-warn">待核对</span>`:""}</div>
+    <p class="q">${q.q}</p>
+    <div class="opts">${q.o.map((t,i)=>{const k=letters[i];let c="";
+      if(show){if(k===q.a)c="right";else if(k===picked)c="wrong"}
+      return `<button class="opt ${c}" data-k="${k}" ${show?"disabled":""}><span class="k">${k}</span><span>${t}</span></button>`}).join("")}</div>
+    ${show?(picked===q.a
+      ?`<div class="fb ok">回答正确${q.unsure?"<small>此题参考答案待核对，请以书后答案为准。</small>":""}</div>`
+      :`<div class="fb bad">回答错误，参考答案是 ${q.a}${q.unsure?"<small>此题参考答案待核对，请以书后答案为准。</small>":""}</div>`):""}
+    ${show&&st.mode==="wrong"&&picked===q.a?`<button class="link" id="rm">移出错题本</button>`:""}`;
+  card.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(n,b.dataset.k));
+  const rm=$("rm"); if(rm)rm.onclick=()=>{st.wrong=st.wrong.filter(x=>x!==n);save();card.dataset.n="";render()};
+  $("prev").disabled=st.pos===0;
+  $("next").disabled=st.pos>=L.length-1;
+  renderGrid(n);
+}
+function renderGrid(cur){
+  $("grid").innerHTML=Q.map(q=>{const a=st.ans[q.n];const c=a==null?"":a===q.a?"r":"w";
+    return `<button class="dot ${c} ${q.n===cur?"cur":""}" data-n="${q.n}" aria-label="第${q.n}题">${q.n}</button>`}).join("");
+  $("grid").querySelectorAll(".dot").forEach(b=>b.onclick=()=>{
+    const n=+b.dataset.n;let L=list();let i=L.indexOf(n);
+    if(i<0){st.mode="seq";L=list();i=L.indexOf(n)}
+    st.pos=i;save();render();window.scrollTo({top:0});
+  });
+}
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$("prev").onclick=()=>{st.pos--;save();render()};
+$("next").onclick=()=>{st.pos++;save();render()};
+$("reset").onclick=()=>{$("reset-confirm").hidden=false};
+$("reset-no").onclick=()=>{$("reset-confirm").hidden=true};
+$("reset-yes").onclick=()=>{st={ans:{},wrong:[],mode:"seq",pos:0,order:null};save();$("reset-confirm").hidden=true;render()};
+document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("input,textarea"))return;
+  const k=e.key.toUpperCase();
+  if("ABCD".includes(k)&&k.length===1){const b=document.querySelector(`.opt[data-k="${k}"]:not(:disabled)`);if(b)b.click()}
+  else if(e.key==="ArrowRight"&&!$("next").disabled)$("next").click();
+  else if(e.key==="ArrowLeft"&&!$("prev").disabled)$("prev").click();
+});
+render();
+</script>
+</body>
+</html>
